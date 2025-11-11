@@ -77,12 +77,13 @@ export default function TabLayout() {
   useQuery({
     queryKey: ["auth", "chain-bags", selectedChainUID],
     async queryFn() {
+      if (!authUser) throw new Error("authUser is null");
       // test with one request before asking for the rest
       const [resBags, resBulky] = await Promise.all([
-        bagGetAllByChain(selectedChainUID, authUser!.uid)
+        bagGetAllByChain(selectedChainUID, authUser.uid)
           .then((res) => res.data)
           .catch(catchErrThrow401),
-        bulkyItemGetAllByChain(selectedChainUID, authUser!.uid)
+        bulkyItemGetAllByChain(selectedChainUID, authUser.uid)
           .then((res) => res.data)
           .catch(catchErrThrow401),
       ]);
@@ -119,6 +120,10 @@ export default function TabLayout() {
   if (authStatus === AuthStatus.LoggedOut) {
     console.info("back to onboarding");
     return <Redirect href="/onboarding/step1" />;
+  }
+
+  if (authStatus === AuthStatus.Pending || !authUser) {
+    return <Redirect href="/loading" />;
   }
 
   const screens: Array<JSX.Element> = [];

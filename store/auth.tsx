@@ -140,7 +140,7 @@ export const [AuthStoreProvider, AuthStoreContext] = ProviderFactory(() => {
   }, [authUser, currentBags, authStoreAuthUserRoles, authStoreListRouteUsers]);
 
   function resetAuth() {
-    setAuthStatus(AuthStatus.Pending);
+    setAuthStatus(AuthStatus.LoggedOut);
     setAuthUser(null);
     setCurrentChain(null);
     setCurrentChainUsers(null);

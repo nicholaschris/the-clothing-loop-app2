@@ -107,6 +107,9 @@ export default function usePauseDialog(props: {
             t("cancel"),
           ],
           cancelButtonIndex: 3,
+          titleTextStyle: {
+            fontWeight: "bold",
+          },
         },
         (selectedIndex) => {
           switch (selectedIndex) {

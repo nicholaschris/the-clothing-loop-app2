@@ -57,6 +57,7 @@ export default function AuthProvider(props: PropsWithChildren) {
           throw res;
         });
     },
+    enabled: Boolean(saved.userUID && saved.token),
   });
 
   useEffect(() => {
@@ -78,6 +79,14 @@ export default function AuthProvider(props: PropsWithChildren) {
       setAuthUser(queryUser.data);
     }
   }, [queryUser.dataUpdatedAt]);
+
+  // Derive LoggedOut from absence of saved credentials
+  useEffect(() => {
+    if (!(saved.userUID && saved.token)) {
+      setAuthStatus(AuthStatus.LoggedOut);
+      setAuthUser(null);
+    }
+  }, [saved.userUID, saved.token]);
   useEffect(() => {
     if ((queryUser.error?.cause as Response)?.status === 401) {
       setAuthStatus(AuthStatus.LoggedOut);

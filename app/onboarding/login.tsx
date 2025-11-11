@@ -26,10 +26,13 @@ import LegalLinks from "@/components/custom/LegalLinks";
 import { createRef, useContext, useState } from "react";
 import Sleep from "@/utils/sleep";
 import { SavedStoreContext } from "@/store/saved";
+import { AuthStoreContext } from "@/store/auth";
+import { AuthStatus } from "@/types/auth_status";
 
 export default function Step2() {
   const theme = useColorScheme() ?? "light";
   const { setSaved } = useContext(SavedStoreContext);
+  const { setAuthStatus, setAuthUser } = useContext(AuthStoreContext);
   const refInputFieldPasscode = createRef<any>();
   const [emailSent, setEmailSent] = useState(false);
   const [tokenSent, setTokenSent] = useState(false);
@@ -51,6 +54,7 @@ export default function Step2() {
       return loginValidate(emailBase64, passcode).then((res) => res.data);
     },
     onSuccess(data) {
+      console.log("Login successful, saving credentials");
       setSaved({
         userUID: data.user.uid,
         token: data.token,
@@ -58,14 +62,32 @@ export default function Step2() {
       });
 
       axios.defaults.auth = "Bearer " + data.token;
+      // Optimistically set auth state to prevent protected layout from redirecting back to onboarding
+      setAuthUser(data.user);
+      setAuthStatus(AuthStatus.LoggedIn);
       queryClient.invalidateQueries({
         queryKey: ["auth"],
         refetchType: "all",
         exact: false,
       });
+      
+      // Navigate directly to avoid hitting root while auth is still Pending
+      // If GDPR not accepted yet, go to GDPR page, else go to select chain
+      const needsGdpr = !(data.user.accepted_dpa && data.user.accepted_toh);
+      if (needsGdpr) {
+        router.replace("/(auth)/gdpr");
+      } else {
+        router.replace("/(auth)/select-chain");
+      }
     },
     onError(err) {
-      Alert.alert("invalid passcode please request another email", err.message);
+      console.error("Login error:", err);
+      setTokenSent(false); // Reset so user can retry
+      if (Platform.OS === "web") {
+        window.alert("Invalid passcode, please request another email");
+      } else {
+        Alert.alert("invalid passcode please request another email", err.message);
+      }
     },
     retry: false,
   });
@@ -75,13 +97,19 @@ export default function Step2() {
       email: "",
       passcode: "",
     },
-    onSubmit({ value }) {
+    async onSubmit({ value }) {
       if (tokenSent) return;
       setTokenSent(true);
-      return mutateLoginPasscode.mutateAsync({
-        email: value.email,
-        passcode: value.passcode,
-      });
+      try {
+        await mutateLoginPasscode.mutateAsync({
+          email: value.email,
+          passcode: value.passcode,
+        });
+        // Success - tokenSent stays true, navigation will happen via auth state
+      } catch (err) {
+        // Error - tokenSent is already reset in onError handler
+        console.error("Form submission error:", err);
+      }
     },
   });
   const formLogin = useForm({

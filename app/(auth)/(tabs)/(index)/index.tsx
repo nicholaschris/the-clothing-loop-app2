@@ -113,7 +113,7 @@ export default function HomeScreen(props: {}) {
       </Accordion>
       <Box className="flex-col gap-4 bg-background-0 py-4">
         <VStack className="gap-3">
-          <Text className="text-center">
+          <Text className="text-center font-bold">
             {t("loopHost", { count: hosts?.length || 0 })}
           </Text>
 
@@ -134,7 +134,7 @@ export default function HomeScreen(props: {}) {
           </HStack>
         </VStack>
         <VStack className="gap-3">
-          <Text className="text-center">{t("organization")}</Text>
+          <Text className="text-center font-bold">{t("organization")}</Text>
 
           <HStack className="justify-center gap-4">
             {mediaIcons.map((m) => (

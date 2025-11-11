@@ -147,15 +147,16 @@ export default function Change() {
                           onPress={() => deleteItem(i)}
                           size="sm"
                           action="negative"
+                          className="mr-4 ml-4"
                         >
                           <ButtonIcon as={Trash2Icon} />
                         </Button>
                         {isExpanded ? (
-                          <AccordionIcon as={ChevronUpIcon} className="ml-3" />
+                          <AccordionIcon as={ChevronUpIcon} className="ml-4" />
                         ) : (
                           <AccordionIcon
                             as={ChevronDownIcon}
-                            className="ml-3"
+                            className="ml-4"
                           />
                         )}
                       </>
